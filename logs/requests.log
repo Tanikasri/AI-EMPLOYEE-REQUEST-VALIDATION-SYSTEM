@@ -1,0 +1,2 @@
+[2026-03-10 23:32:12] EMP:9033 | TYPE:leave | STATUS:EXCEPTION | REASON:Leave requires manager approval
+[2026-03-10 23:32:52] EMP:9033 | TYPE:travel | STATUS:REJECTED | REASON:Personal travel not allowed

@@ -1,0 +1,55 @@
+{
+  "wfh": {
+    "medical_keywords": [
+      "medical",
+      "sick",
+      "hospital",
+      "doctor",
+      "health",
+      "fever",
+      "injury"
+    ],
+    "blocked_reasons": [
+      "personal",
+      "family function",
+      "outing",
+      "party",
+      "shopping",
+      "holiday"
+    ],
+    "allowed_reasons": [
+      "client call",
+      "meeting",
+      "project",
+      "deadline",
+      "internet issue",
+      "work from home",
+      "remote",
+      "task",
+      "deliverable"
+    ]
+  },
+  "leave": {
+    "blocked_reasons": [
+      "party",
+      "outing",
+      "personal trip",
+      "vacation",
+      "shopping",
+      "holiday trip"
+    ]
+  },
+  "travel": {
+    "official_keywords": [
+      "client",
+      "conference",
+      "meeting",
+      "official",
+      "business",
+      "project",
+      "training",
+      "seminar",
+      "audit"
+    ]
+  }
+}

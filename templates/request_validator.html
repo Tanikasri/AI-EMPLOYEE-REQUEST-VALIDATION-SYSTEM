@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Employee Request Validator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #eef3fb;
+      color: #1a2b4a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* header */
+    .header {
+      background: #1a3a6b;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(26,58,107,0.18);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 32px;
+      height: 32px;
+      background: #4a90d9;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-box svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .header-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .header-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255,255,255,0.2);
+      margin: 0 14px;
+    }
+
+    .header-page {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .green-dot {
+      width: 7px;
+      height: 7px;
+      background: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(74,222,128,0.25);
+    }
+
+    /* layout */
+    .app-body {
+      display: flex;
+      flex: 1;
+    }
+
+    /* sidebar */
+    .sidebar {
+      width: 230px;
+      background: #1e3f73;
+      flex-shrink: 0;
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 8px rgba(26,58,107,0.10);
+    }
+
+    .sidebar-section {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 14px 18px 6px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      text-decoration: none;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255,255,255,0.07);
+      color: white;
+    }
+
+    .sidebar-item.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-left-color: #4a90d9;
+    }
+
+    .sidebar-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-item .count {
+      margin-left: auto;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.7);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 12px 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* main */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* breadcrumb */
+    .breadcrumb {
+      background: white;
+      border-bottom: 1px solid #d6e4f7;
+      padding: 0 24px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #6b84a8;
+    }
+
+    .breadcrumb a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    /* page header */
+    .page-header {
+      background: white;
+      border-bottom: 1px solid #d6e4f7;
+      padding: 18px 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a2b4a;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: #6b84a8;
+    }
+
+    .page-badges {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid #ccd9ee;
+      color: #6b84a8;
+      background: #eef3fb;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* content */
+    .content {
+      padding: 20px 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(26,58,107,0.07);
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e8f0fb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f5f8ff;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-head-left svg {
+      width: 15px;
+      height: 15px;
+      color: #2563eb;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a2b4a;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    /* form */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a2b4a;
+      margin-bottom: 6px;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: #6b84a8;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: #f5f8ff;
+      border: 1px solid #c3d4ee;
+      border-radius: 7px;
+      color: #1a2b4a;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      background: white;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #a0b4cc;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* request type tiles */
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .type-tile {
+      padding: 12px;
+      border: 1.5px solid #c3d4ee;
+      border-radius: 8px;
+      background: #f5f8ff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.12s;
+    }
+
+    .type-tile:hover {
+      border-color: #2563eb;
+      background: #dbeafe;
+    }
+
+    .type-tile.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+
+    .type-tile.active .tile-name {
+      color: white;
+    }
+
+    .type-tile.active .tile-desc {
+      color: rgba(255,255,255,0.7);
+    }
+
+    .tile-icon {
+      font-size: 18px;
+    }
+
+    .tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a2b4a;
+    }
+
+    .tile-desc {
+      font-size: 11px;
+      color: #6b84a8;
+      margin-top: 1px;
+    }
+
+    /* action bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid #e8f0fb;
+      background: #f5f8ff;
+    }
+
+    /* buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.25);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.3);
+    }
+
+    .btn-plain {
+      background: white;
+      color: #6b84a8;
+      border-color: #c3d4ee;
+    }
+
+    .btn-plain:hover {
+      background: #eef3fb;
+      color: #1a2b4a;
+    }
+
+    .btn-send {
+      background: #0ea5e9;
+      color: white;
+      border-color: #0ea5e9;
+    }
+
+    .btn-send:hover {
+      background: #0284c7;
+    }
+
+    /* result panel empty state */
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: #6b84a8;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      opacity: 0.3;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* decision banner */
+    .decision-bar {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e8f0fb;
+    }
+
+    .decision-bar.approved { background: #f0fdf4; border-left: 4px solid #22c55e; }
+    .decision-bar.exception { background: #fffbeb; border-left: 4px solid #f59e0b; }
+    .decision-bar.rejected { background: #fef2f2; border-left: 4px solid #ef4444; }
+
+    .decision-icon { font-size: 22px; }
+
+    .decision-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .decision-title.approved { color: #16a34a; }
+    .decision-title.exception { color: #d97706; }
+    .decision-title.rejected { color: #dc2626; }
+
+    .decision-reason {
+      font-size: 12px;
+      color: #6b84a8;
+      margin-top: 2px;
+    }
+
+    /* info table */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .info-table tr {
+      border-bottom: 1px solid #e8f0fb;
+    }
+
+    .info-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .info-table td {
+      padding: 9px 16px;
+      font-size: 12.5px;
+      vertical-align: top;
+    }
+
+    .info-table td:first-child {
+      background: #f5f8ff;
+      color: #6b84a8;
+      font-weight: 500;
+      width: 130px;
+      border-right: 1px solid #e8f0fb;
+    }
+
+    /* pills */
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .pill-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+
+    /* message box */
+    .msg-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b84a8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 16px 6px;
+      border-top: 1px solid #e8f0fb;
+      background: #f5f8ff;
+    }
+
+    .msg-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.8;
+      color: #1a2b4a;
+      background: #f5f8ff;
+      padding: 12px 16px;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+      border-bottom: 1px solid #e8f0fb;
+    }
+
+    /* file upload */
+    .upload-box {
+      margin: 12px 16px;
+      border: 2px dashed #c3d4ee;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f5f8ff;
+      transition: border 0.15s, background 0.15s;
+    }
+
+    .upload-box:hover {
+      border-color: #2563eb;
+      background: #dbeafe;
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .upload-text {
+      font-size: 12px;
+      color: #6b84a8;
+    }
+
+    .upload-done {
+      font-size: 12px;
+      color: #16a34a;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* send section */
+    .send-section {
+      padding: 12px 16px;
+      border-top: 1px solid #e8f0fb;
+      background: #f5f8ff;
+    }
+
+    .send-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b84a8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .send-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .send-row input {
+      flex: 1;
+    }
+
+    /* overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(26,58,107,0.35);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .loader-box {
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-radius: 12px;
+      padding: 28px 32px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(26,58,107,0.15);
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #e8f0fb;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-box h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a2b4a;
+      margin-bottom: 4px;
+    }
+
+    .loader-box p {
+      font-size: 12px;
+      color: #6b84a8;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      min-width: 260px;
+      max-width: 340px;
+      background: white;
+      border: 1px solid #d6e4f7;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: none;
+      z-index: 1001;
+      box-shadow: 0 4px 16px rgba(26,58,107,0.12);
+    }
+
+    .toast.show {
+      display: block;
+      animation: slideup 0.2s ease;
+    }
+
+    .toast.success { border-left-color: #22c55e; }
+    .toast.error { border-left-color: #ef4444; }
+
+    @keyframes slideup {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a2b4a;
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      font-size: 12px;
+      color: #6b84a8;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-box">
+        <svg viewBox="0 0 17 17" fill="none">
+          <path d="M8.5 2L3 6v6l5.5 3.5L14 12V6L8.5 2z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="header-name">CorpSuite</span>
+    </div>
+    <div class="header-sep"></div>
+    <span class="header-page">Employee Request Management</span>
+    <div class="header-right">
+      <div class="status-chip">
+        <span class="green-dot"></span>
+        Policy Engine Active
+      </div>
+    </div>
+  </div>
+
+  <!-- App Body -->
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">Workspace</div>
+
+      <a class="sidebar-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 12h6M9 16h6M7 4H5a1 1 0 00-1 1v14a1 1 0 001 1h14a1 1 0 001-1V5a1 1 0 00-1-1h-2"/>
+          <rect x="7" y="2" width="10" height="4" rx="1"/>
+        </svg>
+        Submit Request
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 3"/>
+        </svg>
+        Request History
+        <span class="count">3</span>
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+        </svg>
+        My Team
+      </a>
+
+      <div class="sidebar-section">Administration</div>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        Policy Rules
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        Analytics
+      </a>
+
+      <a class="sidebar-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+        </svg>
+        Settings
+      </a>
+
+      <div class="sidebar-bottom">v2.1.4 · Internal Use Only</div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a href="#">CorpSuite</a>
+        <span>›</span>
+        <a href="#">HR Workspace</a>
+        <span>›</span>
+        <span>Submit Request</span>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div>
+          <h1>New Employee Request</h1>
+          <p>Fill the form and submit for automated policy validation.</p>
+          <div class="page-badges">
+            <span class="badge">Policy Check</span>
+            <span class="badge badge-green">Auto Validation</span>
+            <span class="badge badge-blue">Live</span>
+          </div>
+        </div>
+        <button class="btn btn-plain" onclick="clearForm()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/>
+          </svg>
+          Clear
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+        <div class="grid">
+
+          <!-- Left: Form -->
+          <div>
+
+            <!-- Employee Info -->
+            <div class="card" style="margin-bottom: 14px">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                  <span class="card-title">Employee Information</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>Employee ID <span class="required">*</span></label>
+                  <input type="text" id="empId" placeholder="e.g. EMP-1042"/>
+                  <div class="field-hint">Enter your employee ID number</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Request Type -->
+            <div class="card" style="margin-bottom: 14px">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                  </svg>
+                  <span class="card-title">Request Type</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="type-grid">
+                  <div class="type-tile active" data-type="wfh" onclick="selectType(this)">
+                    <div class="tile-icon">🏠</div>
+                    <div>
+                      <div class="tile-name">Work From Home</div>
+                      <div class="tile-desc">Remote work request</div>
+                    </div>
+                  </div>
+                  <div class="type-tile" data-type="leave" onclick="selectType(this)">
+                    <div class="tile-icon">🗓️</div>
+                    <div>
+                      <div class="tile-name">Leave</div>
+                      <div class="tile-desc">Medical or personal</div>
+                    </div>
+                  </div>
+                  <div class="type-tile" data-type="travel" onclick="selectType(this)">
+                    <div class="tile-icon">✈️</div>
+                    <div>
+                      <div class="tile-name">Travel</div>
+                      <div class="tile-desc">Official business trip</div>
+                    </div>
+                  </div>
+                  <div class="type-tile" data-type="asset" onclick="selectType(this)">
+                    <div class="tile-icon">💼</div>
+                    <div>
+                      <div class="tile-name">Asset Request</div>
+                      <div class="tile-desc">Equipment or tools</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                  <span class="card-title">Request Description</span>
+                </div>
+                <span id="charCount" style="font-size:11px;color:#6b84a8">0 chars</span>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>Description <span class="required">*</span></label>
+                  <textarea id="description" placeholder="Describe your request. Include date (YYYY-MM-DD) if needed. Mention medical reasons if applicable."></textarea>
+                  <div class="field-hint">Be specific so the system can validate correctly.</div>
+                </div>
+              </div>
+              <div class="action-bar">
+                <button class="btn btn-primary" onclick="submitRequest()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M9 12l2 2 4-4"/>
+                    <circle cx="12" cy="12" r="9"/>
+                  </svg>
+                  Validate & Submit
+                </button>
+                <button class="btn btn-plain" onclick="clearForm()">Reset</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Result -->
+          <div class="card" id="resultCard">
+            <div class="card-head">
+              <div class="card-head-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                  <rect x="9" y="3" width="6" height="4" rx="1"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+                <span class="card-title">System Decision</span>
+              </div>
+              <span id="resultStatus" style="font-size:11px;color:#6b84a8">Awaiting submission</span>
+            </div>
+
+            <div id="resultBody">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>Fill the form and click <strong>Validate & Submit</strong> to see the policy decision here.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <h3>Validating Request</h3>
+      <p>Checking against company policy...</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg" id="toastMsg"></div>
+  </div>
+
+  <script>
+
+    var selectedType = "wfh";
+    var lastResult = null;
+    var toastTimer;
+
+    // select request type
+    function selectType(el) {
+      document.querySelectorAll(".type-tile").forEach(function(tile) {
+        tile.classList.remove("active");
+      });
+      el.classList.add("active");
+      selectedType = el.dataset.type;
+    }
+
+    // live char count
+    document.getElementById("description").addEventListener("input", function() {
+      document.getElementById("charCount").textContent = this.value.length + " chars";
+    });
+
+    // show or hide loading overlay
+    function showOverlay(show) {
+      document.getElementById("overlay").classList.toggle("show", show);
+    }
+
+    // show toast notification
+    function showToast(title, msg, type) {
+      clearTimeout(toastTimer);
+      var toast = document.getElementById("toast");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastMsg").textContent = msg;
+      toast.className = "toast show " + (type || "");
+      toastTimer = setTimeout(function() {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    // reset all fields
+    function clearForm() {
+      document.getElementById("empId").value = "";
+      document.getElementById("description").value = "";
+      document.getElementById("charCount").textContent = "0 chars";
+      document.querySelectorAll(".type-tile").forEach(function(t) {
+        t.classList.remove("active");
+      });
+      document.querySelector('.type-tile[data-type="wfh"]').classList.add("active");
+      selectedType = "wfh";
+      document.getElementById("resultBody").innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>Fill the form and click <strong>Validate & Submit</strong> to see the policy decision here.</p></div>';
+      document.getElementById("resultStatus").textContent = "Awaiting submission";
+    }
+
+    // submit form to backend
+    async function submitRequest() {
+      var empId = document.getElementById("empId").value.trim();
+      var description = document.getElementById("description").value.trim();
+
+      if (!empId) {
+        showToast("Missing Field", "Please enter your Employee ID.", "error");
+        return;
+      }
+
+      if (!description) {
+        showToast("Missing Field", "Please enter a request description.", "error");
+        return;
+      }
+
+      showOverlay(true);
+
+      try {
+        var response = await fetch("/api/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            emp_id: empId,
+            request_type: selectedType,
+            description: description
+          })
+        });
+
+        var data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "Something went wrong");
+        }
+
+        lastResult = data;
+        showResult(data);
+
+        var toastType = data.status === "APPROVED" ? "success" : data.status === "REJECTED" ? "error" : "";
+        showToast("Done", "Decision: " + data.status, toastType);
+
+      } catch (err) {
+        showToast("Error", err.message, "error");
+      } finally {
+        showOverlay(false);
+      }
+    }
+
+    // render result in right panel
+    function showResult(data) {
+      var icons = { APPROVED: "✅", EXCEPTION: "⚠️", REJECTED: "❌" };
+      var labels = {
+        APPROVED: "Request Approved",
+        EXCEPTION: "Exception — Manager Approval Needed",
+        REJECTED: "Request Rejected"
+      };
+
+      var statusClass = data.status.toLowerCase();
+      var icon = icons[data.status];
+      var label = labels[data.status];
+
+      var impactPill = "";
+      if (data.impact === "HIGH") impactPill = "pill-red";
+      else if (data.impact === "MEDIUM") impactPill = "pill-yellow";
+      else impactPill = "pill-green";
+
+      document.getElementById("resultStatus").textContent = "Decision: " + data.status;
+
+      var html = "";
+
+      // decision banner
+      html += '<div class="decision-bar ' + statusClass + '">';
+      html += '<div class="decision-icon">' + icon + '</div>';
+      html += '<div>';
+      html += '<div class="decision-title ' + statusClass + '">' + label + '</div>';
+      html += '<div class="decision-reason">' + data.reason + '</div>';
+      html += '</div></div>';
+
+      // info table
+      html += '<table class="info-table">';
+      html += '<tr><td>Employee ID</td><td><strong>' + document.getElementById("empId").value + '</strong></td></tr>';
+      html += '<tr><td>Request Type</td><td style="text-transform:capitalize">' + selectedType + '</td></tr>';
+      html += '<tr><td>Request Date</td><td>' + data.request_date + '</td></tr>';
+      html += '<tr><td>Impact Level</td><td><span class="pill ' + impactPill + '">' + data.impact + '</span></td></tr>';
+      if (data.medical_flag) {
+        html += '<tr><td>Medical Flag</td><td><span class="pill pill-blue">🏥 Detected</span></td></tr>';
+      }
+      html += '</table>';
+
+      // manager message
+      html += '<div class="msg-label">Message to Manager</div>';
+      html += '<div class="msg-box">' + data.message + '</div>';
+
+      // file upload only for exception
+      if (data.status === "EXCEPTION") {
+        html += '<div class="msg-label" style="border-top:none">Supporting Document</div>';
+        html += '<div class="upload-box" onclick="document.getElementById(\'fileInput\').click()">';
+        html += '<input type="file" id="fileInput" accept=".pdf,.jpg,.png" onchange="fileUploaded(this)"/>';
+        html += '<div class="upload-text">Click to upload PDF, JPG or PNG</div>';
+        html += '<div class="upload-done" id="uploadDone" style="display:none"></div>';
+        html += '</div>';
+      }
+
+      // send to manager (hidden for rejected)
+      if (data.status !== "REJECTED") {
+        html += '<div class="send-section">';
+        html += '<div class="send-label">Send to Manager</div>';
+        html += '<div class="send-row">';
+        html += '<input type="email" id="managerEmail" placeholder="manager@company.com"/>';
+        html += '<button class="btn btn-send" onclick="sendToManager()">Send</button>';
+        html += '</div></div>';
+      }
+
+      document.getElementById("resultBody").innerHTML = html;
+    }
+
+    // file upload
+    function fileUploaded(input) {
+      var file = input.files[0];
+      if (file) {
+        document.getElementById("uploadDone").style.display = "block";
+        document.getElementById("uploadDone").textContent = "✓ " + file.name + " attached";
+      }
+    }
+
+    // send to manager email
+    async function sendToManager() {
+      var email = document.getElementById("managerEmail").value.trim();
+
+      if (!email) {
+        showToast("Missing Email", "Please enter the manager's email.", "error");
+        return;
+      }
+
+      showOverlay(true);
+
+      try {
+        var response = await fetch("/api/send_manager", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            manager_email: email,
+            message: lastResult ? lastResult.message : ""
+          })
+        });
+
+        var data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "Failed to send");
+        }
+
+        showToast("Sent", "Request forwarded to " + email, "success");
+
+      } catch (err) {
+        showToast("Error", err.message, "error");
+      } finally {
+        showOverlay(false);
+      }
+    }
+
+  </script>
+
+</body>
+</html>
